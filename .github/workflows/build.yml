@@ -1,0 +1,32 @@
+# Prueba y compila cada cambio; al subir una etiqueta vX.Y.Z publica el instalador en Releases.
+name: Compilar
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write # solo lo usa el paso que publica; en los pull request de un fork GitHub lo deja en lectura
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Inno Setup
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --version 6.4.3 -y --no-progress }
+      - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\x6control.iss'
+      - name: Publicar
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # El nombre exige que la versión del .iss coincida con la etiqueta; las notas son el mensaje de la etiqueta
+        run: |
+          $v = $env:GITHUB_REF_NAME.TrimStart('v')
+          git fetch --force origin "refs/tags/v${v}:refs/tags/v${v}"
+          gh release create "v$v" "target\installer\X6Control-Setup-$v.exe" --verify-tag --title "X6 Control $v" --notes-from-tag

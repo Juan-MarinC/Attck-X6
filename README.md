@@ -37,6 +37,9 @@ Sin dependencias del software del fabricante.
 3. Cambia lo que quieras y comprueba que `cargo test` pasa.
 4. Abre un **pull request** y cuenta qué cambia y con qué mouse lo probaste. Se revisa, se comenta y, si encaja, se une a `main`.
 
+GitHub compila y pasa los tests de cada pull request. Para publicar una versión se sube el número en `Cargo.toml` y en
+`installer/x6control.iss` y se empuja una etiqueta (`git tag -a v2.4.0`): el instalador de Releases sale de ese mismo código.
+
 ¿No programas? También ayuda abrir un **issue** con un fallo o una idea, con el modelo y el VID:PID que sale en Resumen.
 Y si prefieres llevarlo por otro camino, tu fork es tuyo: no hace falta que vuelva aquí.
 
