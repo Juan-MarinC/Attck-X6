@@ -25,8 +25,17 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        # El nombre exige que la versión del .iss coincida con la etiqueta; las notas son el mensaje de la etiqueta
+        # El nombre exige que la versión del .iss coincida con la etiqueta; las notas son el mensaje de la etiqueta.
+        # Si la release ya se creó a mano, se le añade el instalador y conserva su título y sus notas.
         run: |
-          $v = $env:GITHUB_REF_NAME.TrimStart('v')
-          git fetch --force origin "refs/tags/v${v}:refs/tags/v${v}"
-          gh release create "v$v" "target\installer\X6Control-Setup-$v.exe" --verify-tag --title "X6 Control $v" --notes-from-tag
+          $tag = $env:GITHUB_REF_NAME
+          $exe = "target\installer\X6Control-Setup-$($tag.TrimStart('v')).exe"
+          git fetch --force origin "refs/tags/${tag}:refs/tags/${tag}"
+          git tag -l --format='%(contents:body)' $tag > notas.md
+          $notes = gh release view $tag --json body --jq .body
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag $exe --verify-tag --title "X6 Control $($tag.TrimStart('v'))" --notes-file notas.md
+            exit $LASTEXITCODE
+          }
+          if (-not $notes) { gh release edit $tag --notes-file notas.md }
+          gh release upload $tag $exe --clobber
