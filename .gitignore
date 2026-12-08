@@ -1,0 +1,4 @@
+/target
+.claude/
+# Pseudocódigo descompilado del programa del fabricante: solo referencia local, no se publica
+re/*.c
